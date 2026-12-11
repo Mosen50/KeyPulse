@@ -1,0 +1,12 @@
+{
+  "name": "keypulse",
+  "version": "1.0.0",
+  "main": "src/main.js",
+  "scripts": {
+    "build:hook": "powershell -ExecutionPolicy Bypass -File native/build.ps1",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

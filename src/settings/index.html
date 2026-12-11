@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>KeyPulse 偏好设置</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="pulse-ring"></span>
+          <span class="brand-key">K</span>
+        </div>
+        <div>
+          <h1 class="brand-title">KeyPulse</h1>
+          <p class="brand-sub">实时快捷键与剪贴板确认反馈</p>
+        </div>
+      </div>
+      <label class="switch-pill" title="开启或暂停快捷键显示">
+        <input type="checkbox" id="toggle-enabled" />
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+        <span id="enabled-label" class="switch-text">已开启</span>
+      </label>
+    </header>
+
+    <section class="card preview-card">
+      <div class="section-head">
+        <span class="section-title">实时体验反馈</span>
+        <span class="section-hint">点击立即在桌面弹出预览</span>
+      </div>
+      <div class="preview-actions">
+        <button id="btn-test-copy" class="btn btn-primary" type="button">
+          <span class="mini-kbd">Ctrl+C</span>
+          <span>测试复制确认</span>
+        </button>
+        <button id="btn-test-save" class="btn btn-ghost" type="button">Ctrl+S</button>
+        <button id="btn-test-undo" class="btn btn-ghost" type="button">连按 Ctrl+Z</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">外观主题</span>
+      </div>
+      <div class="theme-grid" id="theme-grid">
+        <button class="theme-card" data-theme="obsidian" type="button">
+          <span class="swatch swatch-obsidian"><span class="swatch-cap">⌘</span></span>
+          <span class="theme-name">深空磨砂</span>
+        </button>
+        <button class="theme-card" data-theme="porcelain" type="button">
+          <span class="swatch swatch-porcelain"><span class="swatch-cap">⌘</span></span>
+          <span class="theme-name">白瓷通透</span>
+        </button>
+        <button class="theme-card" data-theme="neon" type="button">
+          <span class="swatch swatch-neon"><span class="swatch-cap">⌘</span></span>
+          <span class="theme-name">霓虹微光</span>
+        </button>
+        <button class="theme-card" data-theme="minimal" type="button">
+          <span class="swatch swatch-minimal"><span class="swatch-cap">⌘</span></span>
+          <span class="theme-name">极简纯墨</span>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-head">
+        <span class="section-title">显示位置</span>
+      </div>
+      <div class="position-grid" id="position-grid">
+        <button class="pos-btn" data-pos="top-center" type="button">顶部居中</button>
+        <button class="pos-btn" data-pos="top-right" type="button">右上角</button>
+        <button class="pos-btn" data-pos="bottom-left" type="button">左下角</button>
+        <button class="pos-btn" data-pos="bottom-center" type="button">底部居中</button>
+        <button class="pos-btn" data-pos="bottom-right" type="button">右下角</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="slider-group">
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>悬浮窗缩放</span>
+            <span id="val-scale" class="slider-val">100%</span>
+          </div>
+          <input id="range-scale" type="range" min="0.75" max="1.4" step="0.05" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>不透明度</span>
+            <span id="val-opacity" class="slider-val">96%</span>
+          </div>
+          <input id="range-opacity" type="range" min="0.5" max="1" step="0.02" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>停留时长</span>
+            <span id="val-duration" class="slider-val">1.8s</span>
+          </div>
+          <input id="range-duration" type="range" min="800" max="4000" step="100" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">剪贴板与触感音效</span>
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <div class="toggle-info">
+            <span class="toggle-title">Ctrl+C 真实剪贴板确认</span>
+            <span class="toggle-desc">检测剪贴板是否真正写入成功，点亮翡翠勾选提示</span>
+          </div>
+          <input type="checkbox" id="toggle-clipboard-confirm" class="ios-switch" />
+        </label>
+
+        <label class="toggle-item">
+          <div class="toggle-info">
+            <span class="toggle-title">显示复制内容摘要</span>
+            <span class="toggle-desc">在胶囊下方展开简短预览，确认无误</span>
+          </div>
+          <input type="checkbox" id="toggle-clipboard-preview" class="ios-switch" />
+        </label>
+
+        <label class="toggle-item">
+          <div class="toggle-info">
+            <span class="toggle-title">轻柔提示音效</span>
+            <span class="toggle-desc">触发快捷键与复制成功时播放柔和微音</span>
+          </div>
+          <input type="checkbox" id="toggle-sound" class="ios-switch" />
+        </label>
+      </div>
+
+      <div id="sound-options" class="sound-subpanel">
+        <div class="segmented" id="sound-style-group">
+          <button class="seg-btn" data-style="soft" type="button">轻柔气泡</button>
+          <button class="seg-btn" data-style="glass" type="button">清脆玻璃</button>
+          <button class="seg-btn" data-style="mechanical" type="button">机械轻轴</button>
+        </div>
+        <div class="slider-row compact">
+          <div class="slider-meta">
+            <span>音效音量</span>
+            <span id="val-volume" class="slider-val">35%</span>
+          </div>
+          <input id="range-volume" type="range" min="0" max="1" step="0.05" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <div class="toggle-info">
+            <span class="toggle-title">显示普通单键</span>
+            <span class="toggle-desc">关闭时仅显示组合快捷键与功能键（推荐）</span>
+          </div>
+          <input type="checkbox" id="toggle-all-keys" class="ios-switch" />
+        </label>
+
+        <label class="toggle-item">
+          <div class="toggle-info">
+            <span class="toggle-title">开机自动启动</span>
+            <span class="toggle-desc">登录 Windows 后静默常驻系统托盘</span>
+          </div>
+          <input type="checkbox" id="toggle-autostart" class="ios-switch" />
+        </label>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-note">关闭此窗口后，KeyPulse 仍在托盘后台运行</span>
+      <button id="btn-reset" class="link-btn" type="button">恢复默认</button>
+    </footer>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
