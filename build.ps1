@@ -6,6 +6,8 @@ $dist = Join-Path $root 'dist'
 $cache = Join-Path $root 'native\webview2'
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $compiler = Join-Path $framework 'csc.exe'
+$wpf = Join-Path $framework 'WPF'
+$manifest = Join-Path $root 'native\app.manifest'
 $feed = 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2'
 $core = 'Microsoft.Web.WebView2.Core.dll'
 $winForms = 'Microsoft.Web.WebView2.WinForms.dll'
@@ -109,7 +111,11 @@ if (!(Test-WebView2Files $dist)) {
 $executable = Join-Path $dist 'KeyPulse.exe'
 $arguments = @(
     '/target:winexe', '/platform:x64', '/optimize+', '/nologo', '/codepage:65001',
-    "/out:$executable", '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll',
+    "/out:$executable", "/win32manifest:$manifest",
+    '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll',
+    "/reference:$(Join-Path $wpf 'PresentationFramework.dll')",
+    "/reference:$(Join-Path $wpf 'PresentationCore.dll')",
+    "/reference:$(Join-Path $wpf 'WindowsBase.dll')", '/reference:System.Xaml.dll',
     '/reference:System.Web.Extensions.dll', "/reference:$(Join-Path $dist $core)",
     "/reference:$(Join-Path $dist $winForms)", (Join-Path $root 'native\KeyPulse.cs')
 )
@@ -119,7 +125,7 @@ if ($LASTEXITCODE -ne 0) { throw "C# compilation failed (exit code $LASTEXITCODE
 $source = Join-Path $root 'src'
 $distSource = Join-Path $dist 'src'
 New-Item -ItemType Directory -Path $distSource -Force | Out-Null
-foreach ($item in @('hud', 'settings', 'bridge.js')) {
+foreach ($item in @('settings', 'bridge.js')) {
     Copy-Item -LiteralPath (Join-Path $source $item) -Destination $distSource -Recurse -Force
 }
 
