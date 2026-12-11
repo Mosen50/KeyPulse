@@ -1,4 +1,4 @@
-# KeyPulse
+﻿# KeyPulse
 
 > 超轻量 Windows 实时快捷键与剪贴板确认悬浮 HUD 工具（原生 C# + Edge WebView2，体量 ~1 MB，零 Electron / Node 依赖）。
 
@@ -23,7 +23,7 @@
 
 ```powershell
 # 1. 克隆仓库
-git clone https://github.com/wangmaosen50/KeyPulse.git
+git clone https://github.com/Mosen50/KeyPulse.git
 cd KeyPulse
 
 # 2. 一键构建（自动拉取轻量 WebView2 接口 DLL 并编译 dist\KeyPulse.exe）
