@@ -1,5 +1,5 @@
 // KeyPulse HUD Controller
-// Handles tactile capsule lifecycle, repeat merging, and verified clipboard feedback.
+// Handles tactile capsule lifecycle, Liquid Glass optical layers, repeat merging, and verified clipboard feedback.
 
 (() => {
   const stage = document.getElementById('hud-stage');
@@ -28,6 +28,11 @@
     position: 'bottom-center',
     scale: 1.0,
     opacity: 0.96,
+    borderRadius: 20,
+    glassIntensity: 0.8,
+    density: 'comfortable',
+    showActionLabel: true,
+    showRepeatBadge: true,
     durationMs: 1800,
     clipboardConfirm: true,
     showClipboardPreview: true,
@@ -45,8 +50,12 @@
     config = { ...config, ...next };
     document.body.dataset.theme = config.theme || 'obsidian';
     document.body.dataset.position = config.position || 'bottom-center';
+    document.body.dataset.density = config.density || 'comfortable';
     document.documentElement.style.setProperty('--hud-scale', String(config.scale ?? 1.0));
     document.documentElement.style.setProperty('--hud-opacity', String(config.opacity ?? 0.96));
+    document.documentElement.style.setProperty('--hud-radius', `${config.borderRadius ?? 20}px`);
+    document.documentElement.style.setProperty('--glass-intensity', String(config.glassIntensity ?? 0.8));
+
     if (window.KeyPulseSound) {
       window.KeyPulseSound.configure(config);
     }
@@ -152,14 +161,19 @@
   }
 
   function setRepeatBadge(entry, repeatCount) {
-    if (!repeatCount || repeatCount <= 1) return;
+    if (!config.showRepeatBadge || !repeatCount || repeatCount <= 1) {
+      if (entry.repeatBadge) {
+        entry.repeatBadge.remove();
+        entry.repeatBadge = null;
+      }
+      return;
+    }
     if (!entry.repeatBadge) {
       entry.repeatBadge = document.createElement('span');
       entry.repeatBadge.className = 'repeat-badge';
       entry.mainRow.appendChild(entry.repeatBadge);
     }
     entry.repeatBadge.textContent = `×${repeatCount}`;
-    // Restart pop animation cleanly
     entry.repeatBadge.style.animation = 'none';
     void entry.repeatBadge.offsetWidth;
     entry.repeatBadge.style.animation = '';
@@ -201,7 +215,6 @@
       capsuleById.set(id, latest);
       latest.action = action;
 
-      // Re-trigger tactile bounce & key press animation
       latest.el.classList.remove('is-bouncing', 'is-confirmed');
       void latest.el.offsetWidth;
       latest.el.classList.add('is-bouncing');
@@ -214,15 +227,31 @@
       if (expectClipboard) {
         const meta = ACTION_META[action];
         setStatusPill(latest, { text: meta ? meta.label : '复制', pending: true });
+      } else if (config.showActionLabel && ACTION_META[action]) {
+        const meta = ACTION_META[action];
+        setStatusPill(latest, { text: meta.label, tone: meta.tone });
+      } else {
+        setStatusPill(latest, { text: '' });
       }
       setRepeatBadge(latest, repeatCount);
       scheduleHide(latest);
       return;
     }
 
-    // Create fresh capsule
+    // Create fresh capsule with optical glass layers
     const el = document.createElement('section');
     el.className = 'capsule';
+
+    const refractLayer = document.createElement('span');
+    refractLayer.className = 'glass-refract';
+    refractLayer.setAttribute('aria-hidden', 'true');
+    const domeLayer = document.createElement('span');
+    domeLayer.className = 'glass-dome';
+    domeLayer.setAttribute('aria-hidden', 'true');
+    const prismLayer = document.createElement('span');
+    prismLayer.className = 'glass-prism';
+    prismLayer.setAttribute('aria-hidden', 'true');
+    el.append(refractLayer, domeLayer, prismLayer);
 
     const mainRow = document.createElement('div');
     mainRow.className = 'capsule-main';
@@ -260,7 +289,7 @@
     const meta = ACTION_META[action];
     if (expectClipboard) {
       setStatusPill(entry, { text: meta ? meta.label : '复制', pending: true });
-    } else if (meta) {
+    } else if (config.showActionLabel && meta) {
       setStatusPill(entry, { text: meta.label, tone: meta.tone });
     }
     if (repeatCount > 1) {
@@ -271,13 +300,11 @@
     activeCapsules.push(entry);
     capsuleById.set(id, entry);
 
-    // Trim oldest capsules beyond MAX_CAPSULES
     while (activeCapsules.length > MAX_CAPSULES) {
       removeCapsule(activeCapsules[0]);
     }
     updateStackClasses();
 
-    // Trigger enter spring on next animation frame
     requestAnimationFrame(() => {
       if (!entry.removed) {
         el.classList.add('is-visible');
@@ -312,7 +339,6 @@
       window.KeyPulseSound.playCopyConfirmed();
     }
 
-    // Give user a tiny bit more time to appreciate the confirmed feedback
     scheduleHide(entry, 450);
   }
 

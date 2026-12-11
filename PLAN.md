@@ -68,3 +68,78 @@
 - `theme`: `"obsidian"` | `"porcelain"` | `"neon"` | `"minimal"`
 - `position`: `"bottom-center"` | `"bottom-right"` | `"bottom-left"` | `"top-center"` | `"top-right"`
 - `soundStyle`: `"soft"` | `"glass"` | `"mechanical"`
+
+---
+
+## V2 升级需求（快捷键开关 + 精细外观/位置 + Liquid Glass 液态玻璃）
+
+### 扩展 Config 结构 (`src/store.js`)
+在原有字段基础上新增并兼容旧配置自动合并默认值：
+```json
+{
+  "enabled": true,
+  "theme": "obsidian",
+  "position": "bottom-center",
+  "offsetX": 0,
+  "offsetY": 0,
+  "scale": 1.0,
+  "opacity": 0.96,
+  "borderRadius": 20,
+  "glassIntensity": 0.8,
+  "density": "comfortable",
+  "showActionLabel": true,
+  "showRepeatBadge": true,
+  "durationMs": 1800,
+  "clipboardConfirm": true,
+  "showClipboardPreview": true,
+  "soundEnabled": true,
+  "soundVolume": 0.35,
+  "soundStyle": "soft",
+  "showAllKeys": false,
+  "launchAtLogin": false,
+  "shortcutFilters": {
+    "copy": true,
+    "cut": true,
+    "paste": true,
+    "undo": true,
+    "redo": true,
+    "save": true,
+    "select_all": true,
+    "find": true,
+    "close": true,
+    "screenshot": true,
+    "clipboard_history": true,
+    "switch_app": true,
+    "lock": true,
+    "function_keys": true,
+    "other_combos": true
+  },
+  "ignoredCombos": []
+}
+```
+
+### 字段校验范围
+- `theme`: `'obsidian'` | `'porcelain'` | `'neon'` | `'minimal'` | `'liquid-glass'` | `'liquid-glass-dark'`
+- `position`: 9 宫格：`'top-left'` | `'top-center'` | `'top-right'` | `'center-left'` | `'center'` | `'center-right'` | `'bottom-left'` | `'bottom-center'` | `'bottom-right'`
+- `offsetX`: 整数 `-400` ~ `400`
+- `offsetY`: 整数 `-400` ~ `400`
+- `borderRadius`: 整数 `10` ~ `28`
+- `glassIntensity`: 浮点 `0.2` ~ `1.0`
+- `density`: `'compact'` | `'comfortable'` | `'spacious'`
+- `showActionLabel`: boolean
+- `showRepeatBadge`: boolean
+- `shortcutFilters`: 对象，保留上述 15 个布尔键，支持部分更新（`updateConfig({ shortcutFilters: { paste: false } })` 需深度合并而非覆盖丢失其余键！）
+- `ignoredCombos`: 字符串数组，最多 64 项，每项去除首尾空白、非空、去重（按小写去重保留原大小写）
+
+### 快捷键过滤规则 (`src/main.js`)
+1. 若 `event.combo`（忽略大小写）命中 `config.ignoredCombos`，直接忽略。
+2. 若 `event.action` 属于 `shortcutFilters` 中 13 个具名动作之一（`copy`..`lock`），仅当 `config.shortcutFilters[event.action] === true` 时显示。
+3. 否则若 `event.keys.length === 1`：
+   - 若为功能/特殊键（`/^F([1-9]|1[0-2])$/` 或 `PrtSc`/`Pause`/`Insert`），检查 `config.shortcutFilters.function_keys`。
+   - 否则为普通单键（由 `showAllKeys` 控制），允许显示。
+4. 否则（其他多键组合），检查 `config.shortcutFilters.other_combos`。
+
+### 位置计算规则 (`src/main.js`)
+- 支持 9 宫格（`top`/`center`/`bottom` × `left`/`center`/`right`，以及简写 `'center'` 等价于 `'center-center'`）。
+- 在基准坐标上叠加 `offsetX`（向右为正）与 `offsetY`（向下为正），并 clamp 在 `workArea` 范围内，确保不超出屏幕。
+- 设置窗口默认宽高调整为 `520×700`（带最小尺寸 `460×560`，允许微调大小），更好地容纳 3 分栏设置界面。

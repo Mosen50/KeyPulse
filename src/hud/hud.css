@@ -1,6 +1,18 @@
 :root {
   --hud-scale: 1;
   --hud-opacity: 0.96;
+  --hud-radius: 20px;
+  --glass-intensity: 0.8;
+
+  /* Density defaults (comfortable) */
+  --cap-pad-y: 11px;
+  --cap-pad-x: 16px;
+  --cap-gap: 10px;
+  --key-h: 30px;
+  --key-min-w: 30px;
+  --key-pad-x: 9px;
+  --key-font: 13.5px;
+  --key-mod-font: 12.5px;
 
   /* Default theme: Obsidian Glass */
   --capsule-bg: linear-gradient(165deg, rgba(26, 30, 39, 0.92) 0%, rgba(15, 18, 24, 0.94) 100%);
@@ -36,6 +48,29 @@
 
   --repeat-bg: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   --repeat-text: #ffffff;
+}
+
+/* Density presets */
+body[data-density="compact"] {
+  --cap-pad-y: 7px;
+  --cap-pad-x: 12px;
+  --cap-gap: 7px;
+  --key-h: 25px;
+  --key-min-w: 25px;
+  --key-pad-x: 7px;
+  --key-font: 12px;
+  --key-mod-font: 11.5px;
+}
+
+body[data-density="spacious"] {
+  --cap-pad-y: 14px;
+  --cap-pad-x: 20px;
+  --cap-gap: 12px;
+  --key-h: 34px;
+  --key-min-w: 34px;
+  --key-pad-x: 11px;
+  --key-font: 14.5px;
+  --key-mod-font: 13px;
 }
 
 /* Theme: Porcelain Glass */
@@ -121,6 +156,106 @@ body[data-theme="minimal"] {
   --preview-divider: rgba(255, 255, 255, 0.07);
 }
 
+/* ==========================================================================
+   Theme: Liquid Glass — Crystal Light (inspired by liquid-glass-web / iOS 26)
+   ========================================================================== */
+body[data-theme="liquid-glass"] {
+  --capsule-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(238, 245, 255, 0.56) 52%,
+    rgba(255, 255, 255, 0.66) 100%
+  );
+  --capsule-border: rgba(255, 255, 255, 0.78);
+  --capsule-inner-highlight:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 2px rgba(148, 179, 214, 0.34),
+    inset 1px 0 1px rgba(255, 255, 255, 0.65),
+    inset -1px 0 1px rgba(196, 220, 255, 0.5);
+  --capsule-shadow:
+    0 20px 44px -12px rgba(15, 23, 42, 0.24),
+    0 6px 18px -4px rgba(56, 189, 248, 0.14),
+    0 1px 3px rgba(15, 23, 42, 0.08);
+
+  --key-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(235, 242, 252, 0.72) 100%);
+  --key-mod-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(226, 236, 248, 0.56) 100%);
+  --key-border: rgba(255, 255, 255, 0.88);
+  --key-skirt: rgba(148, 163, 184, 0.42);
+  --key-inset: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(148, 163, 184, 0.18);
+  --key-text: #0b1220;
+  --key-mod-text: #334155;
+  --plus-color: rgba(51, 65, 85, 0.48);
+
+  --badge-bg: rgba(255, 255, 255, 0.58);
+  --badge-text: #1e293b;
+  --preview-text: rgba(15, 23, 42, 0.76);
+  --preview-divider: rgba(255, 255, 255, 0.55);
+
+  --accent-emerald: #047857;
+  --accent-emerald-bg: rgba(16, 185, 129, 0.18);
+  --accent-emerald-border: rgba(16, 185, 129, 0.58);
+  --accent-emerald-glow:
+    0 20px 44px -12px rgba(15, 23, 42, 0.22),
+    0 0 28px -3px rgba(16, 185, 129, 0.36);
+
+  --accent-amber: #b45309;
+  --accent-amber-bg: rgba(245, 158, 11, 0.18);
+  --accent-sky: #0369a1;
+  --accent-sky-bg: rgba(14, 165, 233, 0.16);
+  --accent-indigo: #4338ca;
+  --accent-indigo-bg: rgba(99, 102, 241, 0.16);
+}
+
+/* ==========================================================================
+   Theme: Liquid Glass — Smoked Dark (high-contrast refracting dark crystal)
+   ========================================================================== */
+body[data-theme="liquid-glass-dark"] {
+  --capsule-bg: linear-gradient(
+    145deg,
+    rgba(28, 36, 54, 0.74) 0%,
+    rgba(13, 17, 28, 0.80) 54%,
+    rgba(22, 30, 46, 0.76) 100%
+  );
+  --capsule-border: rgba(255, 255, 255, 0.26);
+  --capsule-inner-highlight:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
+    inset 0 -1.5px 2px rgba(125, 211, 252, 0.18),
+    inset 1px 0 1px rgba(255, 255, 255, 0.18),
+    inset -1px 0 1px rgba(167, 139, 250, 0.2);
+  --capsule-shadow:
+    0 22px 48px -12px rgba(0, 0, 0, 0.62),
+    0 6px 20px -4px rgba(56, 189, 248, 0.16),
+    0 0 0 0.5px rgba(255, 255, 255, 0.14);
+
+  --key-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.10) 100%);
+  --key-mod-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+  --key-border: rgba(255, 255, 255, 0.28);
+  --key-skirt: rgba(3, 6, 14, 0.62);
+  --key-inset: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+  --key-text: #ffffff;
+  --key-mod-text: rgba(226, 232, 240, 0.9);
+  --plus-color: rgba(203, 213, 225, 0.58);
+
+  --badge-bg: rgba(255, 255, 255, 0.12);
+  --badge-text: #e2e8f0;
+  --preview-text: rgba(226, 232, 240, 0.84);
+  --preview-divider: rgba(255, 255, 255, 0.14);
+
+  --accent-emerald: #5eead4;
+  --accent-emerald-bg: rgba(45, 212, 191, 0.2);
+  --accent-emerald-border: rgba(94, 234, 212, 0.62);
+  --accent-emerald-glow:
+    0 22px 48px -12px rgba(0, 0, 0, 0.64),
+    0 0 32px -4px rgba(45, 212, 191, 0.42);
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -150,26 +285,45 @@ html, body {
   pointer-events: none;
 }
 
-body[data-position="bottom-right"] .hud-stage {
-  justify-content: flex-end;
-  align-items: flex-end;
-}
-
-body[data-position="bottom-left"] .hud-stage {
-  justify-content: flex-end;
+/* 9-Grid Alignment */
+body[data-position="top-left"] .hud-stage {
+  justify-content: flex-start;
   align-items: flex-start;
+  flex-direction: column-reverse;
 }
-
 body[data-position="top-center"] .hud-stage {
   justify-content: flex-start;
   align-items: center;
   flex-direction: column-reverse;
 }
-
 body[data-position="top-right"] .hud-stage {
   justify-content: flex-start;
   align-items: flex-end;
   flex-direction: column-reverse;
+}
+body[data-position="center-left"] .hud-stage {
+  justify-content: center;
+  align-items: flex-start;
+}
+body[data-position="center"] .hud-stage {
+  justify-content: center;
+  align-items: center;
+}
+body[data-position="center-right"] .hud-stage {
+  justify-content: center;
+  align-items: flex-end;
+}
+body[data-position="bottom-left"] .hud-stage {
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+body[data-position="bottom-center"] .hud-stage {
+  justify-content: flex-end;
+  align-items: center;
+}
+body[data-position="bottom-right"] .hud-stage {
+  justify-content: flex-end;
+  align-items: flex-end;
 }
 
 /* Main Floating Capsule */
@@ -178,9 +332,9 @@ body[data-position="top-right"] .hud-stage {
   display: flex;
   flex-direction: column;
   max-width: 450px;
-  min-width: 120px;
-  padding: 11px 16px;
-  border-radius: 18px;
+  min-width: 112px;
+  padding: var(--cap-pad-y) var(--cap-pad-x);
+  border-radius: var(--hud-radius);
   background: var(--capsule-bg);
   border: 1px solid var(--capsule-border);
   box-shadow: var(--capsule-inner-highlight), var(--capsule-shadow);
@@ -188,6 +342,7 @@ body[data-position="top-right"] .hud-stage {
   transform: translateY(14px) scale(calc(0.92 * var(--hud-scale)));
   transform-origin: center bottom;
   will-change: transform, opacity;
+  isolation: isolate;
   transition:
     transform 340ms cubic-bezier(0.22, 1.32, 0.36, 1),
     opacity 220ms ease-out,
@@ -198,6 +353,11 @@ body[data-position="top-right"] .hud-stage {
 body[data-position^="top-"] .capsule {
   transform: translateY(-14px) scale(calc(0.92 * var(--hud-scale)));
   transform-origin: center top;
+}
+
+body[data-position^="center"] .capsule {
+  transform: scale(calc(0.9 * var(--hud-scale)));
+  transform-origin: center center;
 }
 
 .capsule.is-visible {
@@ -222,6 +382,92 @@ body[data-position^="top-"] .capsule.is-leaving {
   transform: translateY(8px) scale(calc(0.94 * var(--hud-scale)));
 }
 
+/* ==========================================================================
+   Liquid Glass Optical Layers (only active on liquid-glass* themes)
+   ========================================================================== */
+.glass-refract,
+.glass-dome,
+.glass-prism {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+body[data-theme^="liquid-glass"] .capsule {
+  overflow: hidden;
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  transition:
+    transform 420ms cubic-bezier(0.18, 1.42, 0.34, 1),
+    opacity 220ms ease-out,
+    border-color 260ms ease,
+    box-shadow 320ms ease;
+}
+
+body[data-theme^="liquid-glass"] .glass-refract {
+  display: block;
+  z-index: 0;
+  opacity: calc(var(--glass-intensity) * 0.42);
+  background:
+    radial-gradient(120% 90% at 18% 8%, rgba(255, 255, 255, 0.55) 0%, transparent 54%),
+    radial-gradient(90% 80% at 86% 92%, rgba(56, 189, 248, 0.34) 0%, transparent 56%),
+    radial-gradient(75% 70% at 62% 14%, rgba(192, 132, 252, 0.22) 0%, transparent 52%);
+  filter: url(#liquid-glass-refract);
+  transform: scale(1.06);
+}
+
+body[data-theme^="liquid-glass"] .glass-dome {
+  display: block;
+  z-index: 1;
+  opacity: calc(0.35 + var(--glass-intensity) * 0.65);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.11) 36%,
+      rgba(255, 255, 255, 0.0) 52%,
+      rgba(125, 211, 252, 0.08) 100%
+    );
+}
+
+body[data-theme="liquid-glass-dark"] .glass-dome {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.05) 34%,
+      rgba(255, 255, 255, 0.0) 52%,
+      rgba(56, 189, 248, 0.10) 100%
+    );
+}
+
+/* Chromatic Fresnel edge rim */
+body[data-theme^="liquid-glass"] .glass-prism {
+  display: block;
+  z-index: 2;
+  padding: 1.5px;
+  opacity: calc(0.4 + var(--glass-intensity) * 0.6);
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(125, 211, 252, 0.55) 24%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(196, 181, 253, 0.45) 76%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.capsule-main,
+.preview-wrap {
+  position: relative;
+  z-index: 3;
+}
+
 /* Re-trigger bounce when pressing the same shortcut rapidly */
 .capsule.is-bouncing {
   animation: capsule-bounce 260ms cubic-bezier(0.22, 1.45, 0.36, 1);
@@ -244,8 +490,9 @@ body[data-position^="top-"] .capsule.is-leaving {
   content: "";
   position: absolute;
   inset: -1px;
+  z-index: 4;
   border-radius: inherit;
-  background: linear-gradient(110deg, transparent 15%, rgba(52, 211, 153, 0.22) 48%, transparent 82%);
+  background: linear-gradient(110deg, transparent 15%, rgba(52, 211, 153, 0.24) 48%, transparent 82%);
   background-size: 220% 100%;
   pointer-events: none;
   animation: confirm-shimmer 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -260,7 +507,7 @@ body[data-position^="top-"] .capsule.is-leaving {
 .capsule-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--cap-gap);
 }
 
 .keys-row {
@@ -273,15 +520,15 @@ body[data-position^="top-"] .capsule.is-leaving {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 9px;
+  min-width: var(--key-min-w);
+  height: var(--key-h);
+  padding: 0 var(--key-pad-x);
   border-radius: 9px;
   background: var(--key-bg);
   border: 1px solid var(--key-border);
   box-shadow: var(--key-inset), 0 2.5px 0 var(--key-skirt);
   color: var(--key-text);
-  font-size: 13.5px;
+  font-size: var(--key-font);
   font-weight: 650;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -292,7 +539,7 @@ body[data-position^="top-"] .capsule.is-leaving {
 .keycap.is-mod {
   background: var(--key-mod-bg);
   color: var(--key-mod-text);
-  font-size: 12.5px;
+  font-size: var(--key-mod-font);
   font-weight: 600;
   padding: 0 8px;
 }

@@ -63,20 +63,25 @@ function createWindow(options, page) {
 function positionHud() {
   if (!hudWin) return;
   const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
-  const horizontalSpace = Math.max(0, workArea.width - HUD_WIDTH);
-  const verticalSpace = Math.max(0, workArea.height - HUD_HEIGHT);
+  const width = Math.min(HUD_WIDTH, workArea.width);
+  const height = Math.min(HUD_HEIGHT, workArea.height);
+  const horizontalSpace = workArea.width - width;
+  const verticalSpace = workArea.height - height;
   const margin = 16;
-  const [edge, alignment] = config.position.split('-');
+  const [vertical, horizontal = 'center'] = config.position.split('-');
   const horizontalOffsets = {
     center: Math.round(horizontalSpace / 2),
     left: Math.min(margin, horizontalSpace),
     right: Math.max(0, horizontalSpace - margin),
   };
-  const x = workArea.x + horizontalOffsets[alignment];
-  const y = workArea.y + (edge === 'top'
-    ? Math.min(margin, verticalSpace)
-    : Math.max(0, verticalSpace - margin));
-  hudWin.setPosition(x, y);
+  const verticalOffsets = {
+    center: Math.round(verticalSpace / 2),
+    top: Math.min(margin, verticalSpace),
+    bottom: Math.max(0, verticalSpace - margin),
+  };
+  const x = workArea.x + Math.min(horizontalSpace, Math.max(0, horizontalOffsets[horizontal] + config.offsetX));
+  const y = workArea.y + Math.min(verticalSpace, Math.max(0, verticalOffsets[vertical] + config.offsetY));
+  hudWin.setBounds({ x, y, width, height });
 }
 
 function createHud() {
@@ -112,8 +117,10 @@ function showSettings() {
   }
 
   settingsWin = createWindow({
-    width: 460,
-    height: 640,
+    width: 520,
+    height: 700,
+    minWidth: 460,
+    minHeight: 560,
     title: 'KeyPulse',
     autoHideMenuBar: true,
     backgroundColor: '#0f1117',
@@ -220,7 +227,8 @@ function applyConfig(next) {
   if (previous.launchAtLogin !== config.launchAtLogin) syncLoginItem();
   if (!config.enabled || !config.clipboardConfirm) clearPendingClipboard();
   if (previous.showAllKeys !== config.showAllKeys) restartHook();
-  if (previous.position !== config.position) positionHud();
+  if (previous.position !== config.position ||
+      previous.offsetX !== config.offsetX || previous.offsetY !== config.offsetY) positionHud();
   refreshTrayMenu();
   sendToHud('config-changed', config);
   settingsWin?.webContents.send('config-changed', config);
@@ -250,12 +258,28 @@ function clearPendingClipboard() {
   pendingClipboard = null;
 }
 
+function shouldShowShortcut({ combo, action, keys }) {
+  const normalized = combo.toLowerCase();
+  if (config.ignoredCombos.some((ignored) => ignored.toLowerCase() === normalized)) return false;
+
+  const filters = config.shortcutFilters;
+  if (action !== 'function_keys' && action !== 'other_combos' && Object.hasOwn(filters, action)) {
+    return filters[action] === true;
+  }
+  if (keys.length === 1) {
+    const isFunctionKey = /^(?:F(?:[1-9]|1[0-2])|PrtSc|Pause|Insert)$/.test(keys[0]);
+    return !isFunctionKey || filters.function_keys === true;
+  }
+  return filters.other_combos === true;
+}
+
 function handleShortcut(event) {
   if (!config.enabled || event.isRepeat === true) return;
   if (!Array.isArray(event.keys) || !event.keys.length ||
       !event.keys.every((key) => typeof key === 'string') ||
       typeof event.combo !== 'string' || typeof event.action !== 'string' ||
       !Number.isFinite(event.timestamp)) return;
+  if (!shouldShowShortcut(event)) return;
 
   const expectClipboard = config.clipboardConfirm && (event.action === 'copy' || event.action === 'cut');
   const id = emitShortcut(event, expectClipboard);
