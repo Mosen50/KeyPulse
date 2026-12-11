@@ -25,6 +25,10 @@
     btnTestCopy: document.getElementById('btn-test-copy'),
     btnTestSave: document.getElementById('btn-test-save'),
     btnTestUndo: document.getElementById('btn-test-undo'),
+    rangeQuickScale: document.getElementById('range-quick-scale'),
+    valQuickScale: document.getElementById('val-quick-scale'),
+    rangeQuickVolume: document.getElementById('range-quick-volume'),
+    valQuickVolume: document.getElementById('val-quick-volume'),
     tabBar: document.getElementById('tab-bar'),
     themeGrid: document.getElementById('theme-grid'),
     glassControl: document.getElementById('glass-control'),
@@ -150,8 +154,12 @@
       btn.classList.toggle('is-active', btn.dataset.density === (cfg.density || 'comfortable'));
     });
 
-    els.rangeScale.value = String(cfg.scale ?? 1.0);
-    els.valScale.textContent = `${Math.round((cfg.scale ?? 1.0) * 100)}%`;
+    const scaleVal = cfg.scale ?? 1.0;
+    const scalePct = `${Math.round(scaleVal * 100)}%`;
+    els.rangeScale.value = String(scaleVal);
+    els.valScale.textContent = scalePct;
+    els.rangeQuickScale.value = String(scaleVal);
+    els.valQuickScale.textContent = scalePct;
 
     els.rangeOpacity.value = String(cfg.opacity ?? 0.96);
     els.valOpacity.textContent = `${Math.round((cfg.opacity ?? 0.96) * 100)}%`;
@@ -194,8 +202,11 @@
       btn.classList.toggle('is-active', btn.dataset.style === cfg.soundStyle);
     });
 
+    const volVal = cfg.soundEnabled ? (cfg.soundVolume ?? 0.35) : 0;
     els.rangeVolume.value = String(cfg.soundVolume ?? 0.35);
     els.valVolume.textContent = `${Math.round((cfg.soundVolume ?? 0.35) * 100)}%`;
+    els.rangeQuickVolume.value = String(volVal);
+    els.valQuickVolume.textContent = volVal <= 0.001 ? '静音' : `${Math.round(volVal * 100)}%`;
 
     els.allKeys.checked = !!cfg.showAllKeys;
     els.autostart.checked = !!cfg.launchAtLogin;
@@ -272,6 +283,25 @@
     els.btnTestCopy.addEventListener('click', () => window.keypulse?.testShortcut('copy'));
     els.btnTestSave.addEventListener('click', () => window.keypulse?.testShortcut('save'));
     els.btnTestUndo.addEventListener('click', () => window.keypulse?.testShortcut('undo'));
+
+    els.rangeQuickScale.addEventListener('input', () => {
+      const val = parseFloat(els.rangeQuickScale.value);
+      const pct = `${Math.round(val * 100)}%`;
+      els.valQuickScale.textContent = pct;
+      els.valScale.textContent = pct;
+      els.rangeScale.value = String(val);
+      patchConfig({ scale: val });
+    });
+    els.rangeQuickScale.addEventListener('change', () => window.keypulse?.testShortcut('copy'));
+
+    els.rangeQuickVolume.addEventListener('input', () => {
+      const val = parseFloat(els.rangeQuickVolume.value);
+      els.valQuickVolume.textContent = val <= 0.001 ? '静音' : `${Math.round(val * 100)}%`;
+      els.valVolume.textContent = `${Math.round(val * 100)}%`;
+      els.rangeVolume.value = String(val);
+      patchConfig({ soundEnabled: val > 0.001, soundVolume: val });
+    });
+    els.rangeQuickVolume.addEventListener('change', () => window.keypulse?.testShortcut('copy'));
 
     els.themeGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('.theme-card');

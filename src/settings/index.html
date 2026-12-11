@@ -36,6 +36,24 @@
       <button id="btn-test-undo" class="btn btn-ghost" type="button">连按 Ctrl+Z</button>
     </section>
 
+    <!-- Quick Controls: Size & Volume (Always Accessible) -->
+    <section class="quick-bar">
+      <div class="quick-item">
+        <div class="quick-meta">
+          <span class="quick-label">大小调节</span>
+          <span id="val-quick-scale" class="slider-val">100%</span>
+        </div>
+        <input id="range-quick-scale" type="range" min="0.7" max="1.5" step="0.05" />
+      </div>
+      <div class="quick-item">
+        <div class="quick-meta">
+          <span class="quick-label">音量调节</span>
+          <span id="val-quick-volume" class="slider-val">35%</span>
+        </div>
+        <input id="range-quick-volume" type="range" min="0" max="1" step="0.05" />
+      </div>
+    </section>
+
     <!-- Tabs -->
     <nav class="tab-bar" id="tab-bar" role="tablist">
       <button class="tab-btn is-active" data-tab="appearance" role="tab" type="button">外观与位置</button>
@@ -297,6 +315,7 @@
     </footer>
   </div>
 
+  <script src="../bridge.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>
